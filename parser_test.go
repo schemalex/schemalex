@@ -69,6 +69,14 @@ c int not null default 10,
 `,
 		Error: true,
 	})
+	parse("BitLiteralDefault", &Spec{
+		Input:  "CREATE TABLE t (flag BIT(1) DEFAULT b'1', mask BIT(4) DEFAULT B'0010')",
+		Expect: "CREATE TABLE `t` (\n`flag` BIT (1) DEFAULT b'1',\n`mask` BIT (4) DEFAULT b'0010'\n)",
+	})
+	parse("InvalidBitLiteralDefault", &Spec{
+		Input: "CREATE TABLE t (flag BIT(1) DEFAULT b'2')",
+		Error: true,
+	})
 	parse("VariousDefaultTypes", &Spec{
 		Input: `create table hoge (
 a varchar(20) default "hoge",
