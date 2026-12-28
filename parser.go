@@ -950,7 +950,18 @@ func (p *Parser) parseColumnOption(ctx *parseCtx, col model.TableColumn, f int) 
 			}
 			ctx.skipWhiteSpaces()
 			switch t := ctx.next(); t.Type {
-			case IDENT, SINGLE_QUOTE_IDENT, DOUBLE_QUOTE_IDENT:
+			case IDENT:
+				// The lexer splits a bit literal such as b'0010' into two tokens.
+				if strings.EqualFold(t.Value, "b") && ctx.peek().Type == SINGLE_QUOTE_IDENT {
+					bits := ctx.next()
+					if strings.Trim(bits.Value, "01") != "" {
+						return newParseError(ctx, bits, "invalid bit literal")
+					}
+					col.SetDefault("b'"+bits.Value+"'", false)
+					break
+				}
+				col.SetDefault(t.Value, true)
+			case SINGLE_QUOTE_IDENT, DOUBLE_QUOTE_IDENT:
 				col.SetDefault(t.Value, true)
 			case NUMBER, CURRENT_TIMESTAMP, NULL, TRUE, FALSE:
 				col.SetDefault(strings.ToUpper(t.Value), false)
